@@ -24,28 +24,28 @@ The database is on `internal-net` only, so it must be unreachable:
 ```bash
 ping -c 1 db
 ```
-Expected: `ping: bad address 'db'` (DNS fails, there is no route).
+ping: bad address 'db'
 
 The proxy is reachable through Docker DNS:
 
 ```bash
 curl -i http://proxy
 ```
-Expected: `HTTP/1.1 200 OK` and the "Code213 Shop" page.
+`HTTP/1.1 200 OK`
 
 ## Step 3: Explore the application
 
 ```bash
 curl "http://proxy/search?q=baguette"
 ```
-Expected: a list with the product `Baguette`.
+#2 - Baguette: Crusty French baguette
 
 ## Step 4: Confirm the injection
 
 ```bash
 curl -G "http://proxy/search" --data-urlencode "q='"
 ```
-Expected: a `SQL error` message, so the input reaches the database unsanitized.
+SQL error: unterminated quoted string...
 
 ## Step 5: Extract the flag with UNION
 
