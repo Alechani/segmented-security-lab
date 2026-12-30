@@ -1,0 +1,80 @@
+# Segmented security lab - Code213 CAPSTONE-01
+# Only ONE host port is published: the attacker SSH port, on 127.0.0.1.
+
+services:
+  # ---- ROLE 3: minimal attacker box (attack-net ONLY) ----
+  attacker:
+    build: ./attacker
+    container_name: attacker
+    environment:
+      PLAYER_PASSWORD: ${PLAYER_PASSWORD}
+    ports:
+      - "127.0.0.1:2222:22"          # the ONLY published port
+    networks:
+      - attack-net
+    depends_on:
+      - proxy
+
+  # ---- Entry point: the ONLY container on both networks, 0 published ports ----
+  proxy:
+    image: nginx:1.27-alpine
+    container_name: proxy
+    volumes:
+      - ./proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - attack-net
+      - internal-net
+    depends_on:
+      web-app:
+        condition: service_healthy
+
+  # ---- ROLE 2: vulnerable application (internal-net ONLY) ----
+  web-app:
+    build: ./web-app
+    container_name: web-app
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    networks:
+      - internal-net
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  # ---- Database holding the flag (internal-net ONLY) ----
+  db:
+    image: postgres:16-alpine
+    container_name: db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - internal-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  attack-net:
+    ipam:
+      config:
+        - subnet: 10.213.77.0/24
+  internal-net:
+    internal: true                   # no internet, no host access
+
+volumes:
+  db-data:
