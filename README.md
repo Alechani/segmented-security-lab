@@ -1,6 +1,6 @@
 # Segmented Security Lab: SQL Injection through a Reverse Proxy
 
-Code213 DevSecOps CAPSTONE-01. Authors: Authors: Amine Lechani (Roles 1 and 4), Amine Terroub (Role 3), Melissa Slimani (Role 2).
+Code213 DevSecOps CAPSTONE-01. Authors: Amine Lechani (Roles 1 and 4), Amine Terroub (Role 3), Melissa Slimani (Role 2).
 
 A self-contained vulnerable lab. The player logs into a minimal **attacker** container over SSH, proves the database is isolated, then exploits a SQL injection through the **proxy** to capture `CODE213{...}`.
 
