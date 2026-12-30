@@ -1,0 +1,7 @@
+#!/bin/sh
+# Enforces the Code213 commit prefix: "lab[sec213]: "
+if ! head -n1 "$1" | grep -Eq '^lab\[sec213\]: .+'; then
+  echo "ERROR: commit message must start with 'lab[sec213]: '"
+  echo "Example: lab[sec213]: add attacker dockerfile"
+  exit 1
+fi

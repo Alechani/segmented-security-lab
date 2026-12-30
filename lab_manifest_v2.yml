@@ -1,0 +1,26 @@
+lab:
+  name: segmented-security-lab
+  course: Code213 DevSecOps - CAPSTONE-01
+  vulnerability: SQL injection (UNION-based) via reverse proxy
+  flag_format: "CODE213{...}"
+subnet: 10.213.77.0/24
+networks:
+  attack-net:
+    subnet: 10.213.77.0/24
+    internal: false
+  internal-net:
+    internal: true
+services:
+  attacker:
+    networks: [attack-net]
+    host_port: "127.0.0.1:2222->22"
+    ssh_user: c213_operator
+  proxy:
+    networks: [attack-net, internal-net]
+    host_port: none
+  web-app:
+    networks: [internal-net]
+    host_port: none
+  db:
+    networks: [internal-net]
+    host_port: none
